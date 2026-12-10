@@ -6,6 +6,7 @@ using System.Linq.Expressions;
 
 namespace GymManagementDAL.Repositories.Classes
 {
+    // Assignment 2
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         private readonly GymDbContext _dbContext;
@@ -42,4 +43,6 @@ namespace GymManagementDAL.Repositories.Classes
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default) => await _set.FindAsync([id], ct);
 
     }
+    // End of Assignment 2
+
 }

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GymManagementDAL.Entities
 {
+    // Assignment 2
     [Owned]
     public class Address
     {
@@ -21,5 +22,7 @@ namespace GymManagementDAL.Entities
         public Address Address { get; set; } = default!;
     }
 
+
+    // End of Assignment 2
 
 }

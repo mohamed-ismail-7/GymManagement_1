@@ -21,6 +21,7 @@ namespace GymManagementPL
 			// Add services to the container.
 			builder.Services.AddControllersWithViews();
 
+			// Assignment 2
 			builder.Services.AddDbContext<GymDbContext>(options =>
 			{
 				options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
@@ -34,6 +35,7 @@ namespace GymManagementPL
 			builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 
             #endregion
+            // End of Assignment 2
 
             #region Domain services
 

@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 
 namespace GymManagementDAL.Repositories.Interfaces
 {
+    // Assignment 2
     public interface IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default);
@@ -14,4 +15,6 @@ namespace GymManagementDAL.Repositories.Interfaces
         void Update(TEntity entity);
         void Delete(TEntity entity);
     }
+    // End of Assignment 2
+
 }

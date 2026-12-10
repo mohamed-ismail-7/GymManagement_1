@@ -6,6 +6,7 @@ using System.Reflection;
 
 namespace GymManagementDAL.Data.Contexts
 {
+	// Assignment 2
 	public class GymDbContext : IdentityDbContext<ApplicationUser>
 	{
 		public GymDbContext(DbContextOptions<GymDbContext> dbContextOptions) : base(dbContextOptions)
@@ -45,4 +46,6 @@ namespace GymManagementDAL.Data.Contexts
 
 
 	}
+	// End of Assignment 2
+
 }
