@@ -2,6 +2,7 @@
 
 namespace GymManagementDAL.Repositories.Interfaces
 {
+    // Assignment 4
     public interface IUnitOfWork
     {
         public IMembershipRepository MembershipRepository { get; }
@@ -10,4 +11,6 @@ namespace GymManagementDAL.Repositories.Interfaces
         IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : BaseEntity;
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
+    // End of Assignment 4
+
 }

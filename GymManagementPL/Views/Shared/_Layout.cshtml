@@ -50,6 +50,10 @@
                             </li>
                         }
                         <li class="nav-item">
+                            <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Session" ? "active" : "text-black-alternative")"
+                               asp-action="Index" asp-controller="Session">Session</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link px-3 py-2 mx-2 fw-bolder fs-5 @(currentController == "Plan" ? "active" : "text-black-alternative")"
                                asp-action="Index" asp-controller="Plan">Plans</a>
                         </li>

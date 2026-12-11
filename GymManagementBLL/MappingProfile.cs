@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagementBLL.ViewModels.SessionViewModels;
 using GymManagementBLL.ViewModels.MemberViewModel;
 using GymManagementBLL.ViewModels.PlanViewModels;
 using GymManagementBLL.ViewModels.TrainerViewModels;
@@ -12,6 +13,7 @@ namespace GymManagementBLL
         public MappingProfile()
         {
             MapTrainer();
+            MapSession();
             MapMember();
             MapPlan();
         }
@@ -87,5 +89,20 @@ namespace GymManagementBLL
            .ForMember(dest => dest.UpdatedAt, opt => opt.MapFrom(src => DateTime.Now));
 
         }
+        // Assignment 4
+        private void MapSession()
+        {
+            CreateMap<CreateSessionViewModel, SessionEntity>();
+            CreateMap<SessionEntity, SessionViewModel>()
+                        .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.CategoryName))
+                        .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer.Name))
+                        .ForMember(dest => dest.AvailableSlots, opt => opt.Ignore()); // Will Be Calculated After Map
+            CreateMap<UpdateSessionViewModel, SessionEntity>().ReverseMap();
+
+
+            CreateMap<TrainerEntity, TrainerSelectViewModel>();
+            CreateMap<CategoryEntity, CategorySelectViewModel>();
+        }
+        // End of Assignment 4
     }
 }

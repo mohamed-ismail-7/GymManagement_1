@@ -4,6 +4,7 @@ using GymManagementDAL.Repositories.Interfaces;
 
 namespace GymManagementDAL.Repositories.Classes
 {
+    // Assignment 4
     public class UnitOfWork : IUnitOfWork
     {
         public IMembershipRepository MembershipRepository { get; }
@@ -43,4 +44,6 @@ namespace GymManagementDAL.Repositories.Classes
         public Task<int> SaveChangesAsync(CancellationToken ct = default)
               => _dbContext.SaveChangesAsync(ct);
     }
+    // End of Assignment 4
+
 }

@@ -49,6 +49,10 @@ namespace GymManagementPL
 			builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             // End of Assignment 3
 
+            // Assignment 4
+			builder.Services.AddScoped<ISessionService, SessionService>();
+            // End of Assignment 4
+
 
 			#endregion
 
