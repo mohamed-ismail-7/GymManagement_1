@@ -32,5 +32,42 @@ namespace GymManagementPL.Controllers
         }
         // End of Assignment 1
 
+        // Assignment 3
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
+        {
+            var plan = await _planService.GetPlanToUpdateAsync(id, ct);
+            if (plan is null)
+            {
+                TempData["ErrorMessage"] = "Plan cannot be edited (not found, inactive, or has active memberships).";
+                return RedirectToAction(nameof(Index));
+            }
+            return View(plan);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, UpdatePlanViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var result = await _planService.UpdatePlanAsync(id, model, ct);
+            if (result.Success)
+            {
+                TempData["SuccessMessage"] = "Plan updated successfully.";
+                return RedirectToAction(nameof(Index));
+            }
+            TempData["ErrorMessage"] = result.Error;
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Activate(int id, CancellationToken ct)
+        {
+            var result = await _planService.ToggleActivationAsync(id, ct);
+            TempData[result.Success ? "SuccessMessage" : "ErrorMessage"] =
+                result.Success ? "Plan status changed." : result.Error;
+            return RedirectToAction(nameof(Index));
+        }
+        // End of Assignment 3
     }
 }
