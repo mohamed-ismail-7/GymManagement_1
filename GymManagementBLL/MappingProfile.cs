@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagementBLL.ViewModels.MembershipViewModels;
 using GymManagementBLL.ViewModels.SessionViewModels;
 using GymManagementBLL.ViewModels.MemberViewModel;
 using GymManagementBLL.ViewModels.PlanViewModels;
@@ -15,6 +16,7 @@ namespace GymManagementBLL
             MapTrainer();
             MapSession();
             MapMember();
+            MapMemberships();
             MapPlan();
         }
 
@@ -104,5 +106,23 @@ namespace GymManagementBLL
             CreateMap<CategoryEntity, CategorySelectViewModel>();
         }
         // End of Assignment 4
+        // Assignment 6
+        private void MapMemberships()
+        {
+            CreateMap<MembershipEntity, MemberShipForMemberViewModel>()
+                     .ForMember(dist => dist.MemberName, Option => Option.MapFrom(Src => Src.Member.Name))
+                     .ForMember(dist => dist.PlanName, Option => Option.MapFrom(Src => Src.Plan.Name))
+                     .ForMember(dist => dist.StartDate, Option => Option.MapFrom(X => X.CreatedAt));
+
+            CreateMap<MembershipEntity, MemberShipViewModel>()
+                     .ForMember(dist => dist.MemberName, Option => Option.MapFrom(Src => Src.Member.Name))
+                     .ForMember(dist => dist.PlanName, Option => Option.MapFrom(Src => Src.Plan.Name))
+                                          .ForMember(dist => dist.StartDate, Option => Option.MapFrom(X => X.CreatedAt));
+
+            CreateMap<CreateMemberShipViewModel, MembershipEntity>();
+            CreateMap<MemberEntity, MemberSelectListViewModel>();
+            CreateMap<PlanEntity, PlanSelectListViewModel>();
+        }
+        // End of Assignment 6
     }
 }

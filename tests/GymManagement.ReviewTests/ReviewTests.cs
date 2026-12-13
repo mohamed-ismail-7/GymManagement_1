@@ -96,6 +96,13 @@ public static class ReviewTests
         Repos=repos,Saves=saves,SessionRepository=sessions!,
         MembershipRepository=Stub<IMembershipRepository>((m,a)=>m.Name=="AnyAsync"?Task.FromResult(false):throw new Exception(m.Name))
     };
+    static UnitOfWork ActualUnit(GymDbContext db) => new(db,new MembershipRepository(db),new SessionRepository(db),new BookingRepository(db));
+    static MemberEntity MemberFixture(int number) => new()
+    {
+        Name=$"Member {number}",Email=$"member{number}@example.com",Phone=$"010{number:D8}",Photo="fixture.jpg",
+        Address=new Address{BuildingNumber=1,Street="Review",City="Cairo"},DateOfBirth=new DateOnly(2000,1,1),
+        HealthRecord=new HealthRecordEntity{Height=175,Weight=70,BloodType="O+"}
+    };
     static GymDbContext Db()=>new(new DbContextOptionsBuilder<GymDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
     static ServiceProvider IdentityServices(bool rejectRoleAssignment=false)
     {
@@ -183,6 +190,16 @@ public static class ReviewTests
             var migrator=db.GetService<IMigrator>();var migrations=db.Database.GetMigrations().ToArray();var target=migrations.Last();Assert(target.EndsWith("_AddPlanType"),"Migration not discovered");
             var up=migrator.GenerateScript("20260509140500_InitialCreate",target);var down=migrator.GenerateScript(target,"20260509140500_InitialCreate");
             Assert(up.Contains("[PlanType]")&&up.Contains("UPDATE [Plans]")&&up.Contains("PlanTypeCheck"),"Missing column/backfill/constraint");Assert(down.Contains("DROP COLUMN [PlanType]")&&!down.Contains("DROP TABLE [Plans]"),"Rollback removes existing plan data");Assert(!db.Database.HasPendingModelChanges(),"Snapshot differs from current EF model");return Task.CompletedTask;
+        });
+        await Check("Subscriptions create, reject duplicates and cancel without losing members",async()=>{
+            using var db=Db();var member=MemberFixture(1);var plan=new PlanEntity{Name="Basic Plan",Description="Review plan",DurationDays=30,Price=300,IsActive=true,PlanType=PlanType.Basic};
+            db.Members.Add(member);db.Plans.Add(plan);await db.SaveChangesAsync();
+            var service=new MembershipService(ActualUnit(db),Mapper());var model=new GymManagementBLL.ViewModels.MembershipViewModels.CreateMemberShipViewModel{MemberId=member.Id,PlanId=plan.Id};
+            Assert((await service.CreateMembershipAsync(model)).Success,"Subscription creation failed");var saved=await db.Memberships.SingleAsync();
+            Assert(saved.MemberId==member.Id&&saved.PlanId==plan.Id&&Math.Abs((saved.EndDate-DateTime.Now.AddDays(30)).TotalMinutes)<1,"Subscription dates/relations incorrect");
+            Assert(!(await service.CreateMembershipAsync(model)).Success&&await db.Memberships.CountAsync()==1,"Duplicate active subscription accepted");
+            Assert((await service.DeleteActiveMembershipAsync(member.Id)).Success&&await db.Memberships.CountAsync()==0&&await db.Members.CountAsync()==1,"Cancellation removed member or left subscription");
+            plan.IsActive=false;await db.SaveChangesAsync();Assert(!(await service.CreateMembershipAsync(model)).Success,"Inactive plan accepted");
         });
         await Check("POST requires a valid anti-forgery token over HTTP",async()=>{
             var builder=WebApplication.CreateBuilder(new WebApplicationOptions{ApplicationName=typeof(ReviewCsrfController).Assembly.GetName().Name,EnvironmentName="Development"});builder.Logging.ClearProviders();builder.WebHost.UseUrls("http://127.0.0.1:0");
