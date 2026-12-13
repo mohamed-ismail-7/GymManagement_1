@@ -7,6 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- StbImageSharp: MIT OR Unlicense; managed image content decoding. -->
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
     <PackageReference Include="AutoMapper" Version="16.1.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.15" />
   </ItemGroup>

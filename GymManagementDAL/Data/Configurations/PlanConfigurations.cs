@@ -24,6 +24,7 @@ namespace GymManagementDAL.Data.Configurations
             builder.ToTable(Tb =>
             {
                 Tb.HasCheckConstraint("PlanDurationCheck", "DurationDays Between 1 and 365");
+                Tb.HasCheckConstraint("PlanTypeCheck", "PlanType Between 0 and 3");
             });
         }
     }

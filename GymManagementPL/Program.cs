@@ -20,7 +20,8 @@ namespace GymManagementPL
 			var builder = WebApplication.CreateBuilder(args);
 
 			// Add services to the container.
-			builder.Services.AddControllersWithViews();
+			builder.Services.AddControllersWithViews(options =>
+                options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 
 			// Assignment 2
 			builder.Services.AddDbContext<GymDbContext>(options =>

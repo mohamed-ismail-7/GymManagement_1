@@ -13,5 +13,7 @@ namespace GymManagementDAL.Repositories.Interfaces
         Task<SessionEntity?> GetSessionWithTrainerAndCategoryAsync(int sessionId, CancellationToken ct = default);
 
         Task<int> GetCountOfBookedSlotsAsync(int sessionId, CancellationToken ct = default);
+
+        Task<Dictionary<int, int>> GetBookedSlotCountsAsync(IEnumerable<int> sessionIds, CancellationToken ct = default);
     }
 }

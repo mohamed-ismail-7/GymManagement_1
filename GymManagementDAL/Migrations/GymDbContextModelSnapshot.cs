@@ -342,6 +342,9 @@ namespace GymManagementDAL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar");
 
+                    b.Property<int>("PlanType")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
@@ -354,6 +357,7 @@ namespace GymManagementDAL.Migrations
                     b.ToTable("Plans", t =>
                         {
                             t.HasCheckConstraint("PlanDurationCheck", "DurationDays Between 1 and 365");
+                            t.HasCheckConstraint("PlanTypeCheck", "PlanType Between 0 and 3");
                         });
                 });
 

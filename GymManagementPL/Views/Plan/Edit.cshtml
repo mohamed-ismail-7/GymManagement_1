@@ -23,6 +23,11 @@
                             </div>
 
                             <div class="col-md-6">
+                                <label asp-for="PlanType" class="form-label fw-semibold"></label>
+                                <select asp-for="PlanType" asp-items="Html.GetEnumSelectList<GymManagementDAL.Entities.Enums.PlanType>()" class="form-select"></select>
+                                <span asp-validation-for="PlanType" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
                                 <label asp-for="DurationDays" class="form-label fw-semibold">
                                     Duration (Days) <span class="text-danger">*</span>
                                 </label>

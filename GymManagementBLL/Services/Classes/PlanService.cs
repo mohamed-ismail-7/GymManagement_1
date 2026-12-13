@@ -60,11 +60,12 @@ namespace GymManagementBLL.Services.Classes
             if (await HasActiveMembershipsAsync(id, ct))
                 return Result.Fail("Cannot edit a plan that has active memberships.");
 
+            if (!Enum.IsDefined(model.PlanType)) return Result.Validation("Invalid plan type.");
             _mapper.Map(model, plan);
             plan.UpdatedAt = DateTime.Now;
             repo.Update(plan);
-            await _unitOfWork.SaveChangesAsync(ct);
-            return Result.Ok();
+            var result = await _unitOfWork.SaveChangesAsync(ct);
+            return result > 0 ? Result.Ok() : Result.Fail("Failed To Update Plan");
         }
 
         #region Helper Methods

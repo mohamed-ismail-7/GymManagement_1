@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using GymManagementDAL.Entities.Enums;
+
 namespace GymManagementBLL.ViewModels.PlanViewModels
 {
 	public class PlanViewModel
@@ -14,5 +16,6 @@ namespace GymManagementBLL.ViewModels.PlanViewModels
 		public int DurationDays { get; set; }
 		public decimal Price { get; set; }
 		public bool IsActive { get; set; }
+        public PlanType PlanType { get; set; }
 	}
 }

@@ -21,11 +21,12 @@ namespace GymManagementBLL.Services.Classes
             if (sessions?.Any() != true) return null;
 
             sessions = sessions.OrderByDescending(X => X.StartDate);
-            var MappedSessions = _mapper.Map<IEnumerable<SessionViewModel>>(sessions);
+            var MappedSessions = _mapper.Map<IEnumerable<SessionViewModel>>(sessions).ToList();
+            var bookedSlots = await _unitOfWork.SessionRepository.GetBookedSlotCountsAsync(MappedSessions.Select(s => s.Id), ct);
 
             foreach (var session in MappedSessions)
             {
-                session.AvailableSlots = session.Capacity - await _unitOfWork.SessionRepository.GetCountOfBookedSlotsAsync(session.Id, ct);
+                session.AvailableSlots = session.Capacity - bookedSlots.GetValueOrDefault(session.Id);
             }
             return MappedSessions;
 

@@ -12,6 +12,8 @@
                     <h3 class="mb-1">Health Record</h3>
                 </div>
                 <div class="card-body p-4">
+                    <form asp-controller="Member" asp-action="HealthRecordEdit" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post">
+                    <div asp-validation-summary="All" class="text-danger"></div>
                     <div class="row g-4">
                         <div class="col-md-6">
                             <div class="card border-0 bg-light p-4 h-100">
@@ -21,7 +23,8 @@
                                     </div>
                                     <h6 class="text-muted mb-0">Height</h6>
                                 </div>
-                                <h4 class="text-primary-color mb-0">@Model.Height <small>cm</small></h4>
+                                <input asp-for="Height" class="form-control" aria-label="Height" />
+                                <span asp-validation-for="Height" class="text-danger"></span>
                             </div>
                         </div>
 
@@ -33,7 +36,8 @@
                                     </div>
                                     <h6 class="text-muted mb-0">Weight</h6>
                                 </div>
-                                <h4 class="text-primary-color mb-0">@Model.Weight <small>kg</small></h4>
+                                <input asp-for="Weight" class="form-control" aria-label="Weight" />
+                                <span asp-validation-for="Weight" class="text-danger"></span>
                             </div>
                         </div>
 
@@ -45,16 +49,24 @@
                                     </div>
                                     <h6 class="text-muted mb-0">Blood Type</h6>
                                 </div>
-                                <h4 class="text-danger mb-0">@Model.BloodType</h4>
+                                <input asp-for="BloodType" class="form-control" aria-label="BloodType" />
+                                <span asp-validation-for="BloodType" class="text-danger"></span>
                             </div>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Note" class="form-label"></label>
+                            <textarea asp-for="Note" class="form-control"></textarea>
+                            <span asp-validation-for="Note" class="text-danger"></span>
                         </div>
                     </div>
 
                     <div class="card-footer bg-white border-0 p-4">
                         <div class="d-flex justify-content-between gap-2">
                             <a asp-controller="Member" asp-action="Index" class="btn btn-fill flex-fill">Back to List</a>
+                            <button type="submit" class="btn btn-fill flex-fill">Save</button>
                         </div>
                     </div>
+                    </form>
                 </div>
             </div>
         </div>

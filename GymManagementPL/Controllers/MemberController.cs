@@ -82,6 +82,28 @@ namespace GymManagementPL.Controllers
 
         #endregion
 
+        [HttpGet]
+        public async Task<IActionResult> HealthRecordEdit(int id, CancellationToken ct)
+        {
+            var record = await _memberService.GetMemberHealthRecordAsync(id, ct);
+            if (record is null) return NotFound();
+            return View(record);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> HealthRecordEdit(int id, HealthRecordViewModel model, CancellationToken ct)
+        {
+            if (!ModelState.IsValid) return View(model);
+            var result = await _memberService.UpdateMemberHealthRecordAsync(id, model, ct);
+            if (!result.Success)
+            {
+                ModelState.AddModelError(string.Empty, result.Error ?? "Failed to update health record.");
+                return View(model);
+            }
+            TempData["SuccessMessage"] = "Health record updated successfully.";
+            return RedirectToAction(nameof(HealthRecordDetails), new { id });
+        }
+
         #region Member Data Edit 
         [HttpGet]
         public async Task<IActionResult> MemberEdit(int id, CancellationToken ct)

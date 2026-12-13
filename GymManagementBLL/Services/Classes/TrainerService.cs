@@ -61,8 +61,8 @@ namespace GymManagementBLL.Services.Classes
                 return Result.Fail("Cannot delete a trainer with upcoming sessions.");
 
             repo.Delete(trainer);
-            await _unitOfWork.SaveChangesAsync(ct);
-            return Result.Ok();
+            var result = await _unitOfWork.SaveChangesAsync(ct);
+            return result > 0 ? Result.Ok() : Result.Fail("Failed To Delete Trainer");
         }
   
         public async Task<Result> UpdateTrainerDetailsAsync(int trainerId, TrainerToUpdateViewModel model, CancellationToken ct = default)

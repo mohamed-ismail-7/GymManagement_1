@@ -83,6 +83,27 @@ namespace GymManagementBLL.Services.Classes
             var record = await _unitOfWork.GetRepository<HealthRecordEntity>().FirstOrDefaultAsync(x => x.MemberId == memberId, ct: ct);
             return record is null ? null : _mapper.Map<HealthRecordViewModel>(record);
         }
+        public async Task<Result> UpdateMemberHealthRecordAsync(int memberId, HealthRecordViewModel model, CancellationToken ct = default)
+        {
+            var validation = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
+            if (!System.ComponentModel.DataAnnotations.Validator.TryValidateObject(model,
+                new System.ComponentModel.DataAnnotations.ValidationContext(model), validation, true))
+                return Result.Validation(string.Join("; ", validation.Select(v => v.ErrorMessage)));
+
+            var repo = _unitOfWork.GetRepository<HealthRecordEntity>();
+            var record = await repo.FirstOrDefaultAsync(r => r.MemberId == memberId, tracking: true, ct: ct);
+            if (record is null) return Result.NotFound("Health record not found.");
+
+            record.Height = model.Height;
+            record.Weight = model.Weight;
+            record.BloodType = model.BloodType;
+            record.Note = model.Note;
+            record.UpdatedAt = DateTime.Now;
+            repo.Update(record);
+            var saved = await _unitOfWork.SaveChangesAsync(ct);
+            return saved > 0 ? Result.Ok() : Result.Fail("Failed to update health record.");
+        }
+
         public async Task<MemberToUpdateViewModel?> GetMemberToUpdateAsync(int memberId, CancellationToken ct = default)
         {
             var member = await _unitOfWork.GetRepository<MemberEntity>().GetByIdAsync(memberId, ct);

@@ -5,10 +5,15 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using GymManagementDAL.Entities.Enums;
+
 namespace GymManagementBLL.ViewModels.PlanViewModels
 {
 	public class UpdatePlanViewModel
 	{
+        [EnumDataType(typeof(PlanType))]
+        public PlanType PlanType { get; set; }
+
 		public string PlanName { get; set; } = default!;
 
 		[Required(ErrorMessage = "Description is required")]

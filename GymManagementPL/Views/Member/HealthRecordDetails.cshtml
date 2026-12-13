@@ -65,6 +65,7 @@
                     <div class="card-footer bg-white border-0 p-4">
                         <div class="d-flex justify-content-between gap-2">
                             <a asp-controller="Member" asp-action="Index" class="btn btn-fill flex-fill">Back to List</a>
+                            <a asp-controller="Member" asp-action="HealthRecordEdit" asp-route-id="@ViewContext.RouteData.Values["id"]" class="btn btn-fill flex-fill">Edit</a>
                         </div>
                     </div>
                 </div>

@@ -1,42 +1,21 @@
-﻿using GymManagementDAL.Entities;
+using GymManagementDAL.Entities;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace GymManagementDAL.Data.DataSeed
 {
-	public static class IdentityDataSeeding
-	{
-        public static async Task SeedAsync(RoleManager<IdentityRole> roleManager,UserManager<ApplicationUser> userManager,ILogger logger,CancellationToken ct = default)
+    public static class IdentityDataSeeding
+    {
+        public static async Task SeedAsync(RoleManager<IdentityRole> roleManager, UserManager<ApplicationUser> userManager, ILogger logger, CancellationToken ct = default)
         {
-            try
-			{
-				bool HasUsers = userManager.Users.Any();
-				bool HasRoles = roleManager.Roles.Any();
+            foreach (var role in new[] { "SuperAdmin", "Admin" })
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!await roleManager.RoleExistsAsync(role))
+                    EnsureSuccess(await roleManager.CreateAsync(new IdentityRole(role)), $"create role {role}");
+            }
 
-				if (HasUsers && HasRoles) return ;
-				if (!HasRoles)
-				{
-					var Roles = new List<IdentityRole>()
-					{
-						new IdentityRole(){Name = "SuperAdmin"},
-						new IdentityRole(){Name = "Admin"}
-					};
-
-					foreach (var roleName in Roles.Select(R=>R.Name))
-					{
-                        if (!await roleManager.RoleExistsAsync(roleName!))
-                        {
-                            var roleResult = await roleManager.CreateAsync(new IdentityRole(roleName!));
-                            if (!roleResult.Succeeded)
-                                logger.LogError("Failed to create role {Role}: {Errors}", roleName,
-                                    string.Join("; ", roleResult.Errors.Select(e => e.Description)));
-                        }
-                    }
-				}
-				if (!HasUsers)
-				{
-					var MainAdmin = new ApplicationUser()
+            await EnsureUserAsync(new ApplicationUser()
 					{
 						FirstName = "Aliaa",
 						LastName = "Tarek",
@@ -44,37 +23,39 @@ namespace GymManagementDAL.Data.DataSeed
 						Email = "mohamedismail2172005@gmail.com",
                         PasswordHash = "AQAAAAIAAYagAAAAEC36SNFPmC3ZqjqJzkqmBQew48SuGvl2vg6Jk51CGb4qqTj+Alp9QSDdZDYgmeXGYg==",
 						PhoneNumber = "01123652635"
-					};
-
-					await userManager.CreateAsync(MainAdmin);
-					await userManager.AddToRoleAsync(MainAdmin, "SuperAdmin");
-
-					var Admin01 = new ApplicationUser()
+					}, "SuperAdmin", null);
+            await EnsureUserAsync(new ApplicationUser()
 					{
 						FirstName = "Omar",
 						LastName = "Mohamed",
 						UserName = "OmarMohamed",
 						Email = "OmarMohamed@gmail.com",
 						PhoneNumber = "01232589652"
-					};
+					}, "Admin", "P@ssw0rd");
 
-					var createResult = await userManager.CreateAsync(Admin01, "P@ssw0rd");
-                    if (!createResult.Succeeded)
-                    {
-                        logger.LogError("Failed to create seed SuperAdmin: {Errors}",string.Join("; ", createResult.Errors.Select(e => e.Description)));
-                        return;
-                    }
-                    logger.LogInformation($"Seeded SuperAdmin {Admin01.Email}");
-
+            async Task EnsureUserAsync(ApplicationUser seed, string role, string? password)
+            {
+                ct.ThrowIfCancellationRequested();
+                var user = await userManager.FindByNameAsync(seed.UserName!);
+                if (user is null)
+                {
+                    var created = password is null
+                        ? await userManager.CreateAsync(seed)
+                        : await userManager.CreateAsync(seed, password);
+                    EnsureSuccess(created, $"create user {seed.UserName}");
+                    user = seed;
                 }
-                return ;
-			}
-			catch (Exception ex)
-			{
-                logger.LogError(ex, "Identity seeding failed.");
-                throw;
+                if (!await userManager.IsInRoleAsync(user, role))
+                    EnsureSuccess(await userManager.AddToRoleAsync(user, role), $"assign role {role} to {user.UserName}");
             }
-		}
 
-	}
+            void EnsureSuccess(IdentityResult result, string operation)
+            {
+                if (result.Succeeded) return;
+                var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+                logger.LogError("Identity seed failed to {Operation}: {Errors}", operation, errors);
+                throw new InvalidOperationException($"Identity seed failed to {operation}: {errors}");
+            }
+        }
+    }
 }
