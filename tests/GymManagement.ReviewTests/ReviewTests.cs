@@ -201,6 +201,33 @@ public static class ReviewTests
             Assert((await service.DeleteActiveMembershipAsync(member.Id)).Success&&await db.Memberships.CountAsync()==0&&await db.Members.CountAsync()==1,"Cancellation removed member or left subscription");
             plan.IsActive=false;await db.SaveChangesAsync();Assert(!(await service.CreateMembershipAsync(model)).Success,"Inactive plan accepted");
         });
+        await Check("Bookings enforce memberships, capacity, duplicate prevention and cancellation",async()=>{
+            using var db=Db();var members=new[]{MemberFixture(1),MemberFixture(2),MemberFixture(3)};var plan=new PlanEntity{Name="Basic Plan",Description="Review plan",DurationDays=30,Price=300,IsActive=true,PlanType=PlanType.Basic};
+            var session=new SessionEntity{Description="Review session",Capacity=1,StartDate=DateTime.Now.AddDays(1),EndDate=DateTime.Now.AddDays(1).AddHours(1),
+                Trainer=new TrainerEntity{Name="Coach",Email="coach@example.com",Phone="01100000001",Address=new Address{Street="Review",City="Cairo"}},Category=new CategoryEntity{CategoryName="GeneralFitness"}};
+            db.Members.AddRange(members);db.Plans.Add(plan);db.Sessions.Add(session);await db.SaveChangesAsync();
+            db.Memberships.AddRange(members.Take(2).Select(m=>new MembershipEntity{MemberId=m.Id,PlanId=plan.Id,EndDate=DateTime.Now.AddDays(30)}));await db.SaveChangesAsync();
+            var service=new BookingService(ActualUnit(db),Mapper());var first=new GymManagementBLL.ViewModels.BookingViewModels.CreateBookingViewModel{MemberId=members[0].Id,SessionId=session.Id};
+            Assert((await service.CreateNewBookingAsync(first)).Success,"Booking creation failed");Assert(!(await service.CreateNewBookingAsync(first)).Success,"Duplicate booking accepted");
+            Assert(!(await service.CreateNewBookingAsync(new(){MemberId=members[2].Id,SessionId=session.Id})).Success,"Booking without active subscription accepted");
+            Assert(!(await service.CreateNewBookingAsync(new(){MemberId=members[1].Id,SessionId=session.Id})).Success,"Full session accepted another booking");
+            Assert((await service.CancelBookingAsync(first.MemberId,first.SessionId)).Success&&await db.Bookings.CountAsync()==0,"Future cancellation failed");
+            Assert((await service.CreateNewBookingAsync(first)).Success,"Rebooking after cancellation failed");session.StartDate=DateTime.Now.AddHours(-1);session.EndDate=DateTime.Now.AddHours(1);await db.SaveChangesAsync();
+            Assert((await service.MarkAttendedAsync(first.MemberId,first.SessionId)).Success&&(await db.Bookings.SingleAsync()).IsAttended,"Attendance was not saved");
+            Assert(!(await service.CancelBookingAsync(first.MemberId,first.SessionId)).Success,"Cancellation after start accepted");
+            Assert(!(await service.CreateNewBookingAsync(new(){MemberId=members[1].Id,SessionId=session.Id})).Success,"Booking after start accepted");
+        });
+        await Check("Booking session list preserves the batch-count optimization",async()=>{
+            int batches=0;var source=new[]{new SessionEntity{Id=1},new SessionEntity{Id=2}};var models=new[]{new SessionViewModel{Id=1,Capacity=10},new SessionViewModel{Id=2,Capacity=4}};
+            var sessions=Stub<ISessionRepository>((m,a)=>m.Name switch {
+                "GetAllSessionsWithTrainerAndCategoryAsync"=>Task.FromResult<IEnumerable<SessionEntity>>(source),
+                "GetBookedSlotCountsAsync"=>Batch(),
+                "GetCountOfBookedSlotsAsync"=>throw new Exception("N+1 query reintroduced"),
+                _=>throw new Exception(m.Name)});
+            Task<Dictionary<int,int>> Batch(){batches++;return Task.FromResult(new Dictionary<int,int>{{1,2}});}
+            var result=(await new BookingService(Unit(new(),sessions:sessions),Mapper(models)).GetAllSessionsAsync()).ToArray();
+            Assert(batches==1&&result.Select(s=>s.AvailableSlots).SequenceEqual(new[]{8,4}),"Booking list count query/results incorrect");
+        });
         await Check("POST requires a valid anti-forgery token over HTTP",async()=>{
             var builder=WebApplication.CreateBuilder(new WebApplicationOptions{ApplicationName=typeof(ReviewCsrfController).Assembly.GetName().Name,EnvironmentName="Development"});builder.Logging.ClearProviders();builder.WebHost.UseUrls("http://127.0.0.1:0");
             builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();builder.Services.AddControllersWithViews(o=>o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute())).AddApplicationPart(typeof(ReviewCsrfController).Assembly);

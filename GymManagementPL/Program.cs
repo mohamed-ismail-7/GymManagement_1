@@ -62,6 +62,10 @@ namespace GymManagementPL
 			builder.Services.AddScoped<IMembershipService, MembershipService>();
             // End of Assignment 6
 
+            // Assignment 7
+			builder.Services.AddScoped<IBookingService, BookingService>();
+            // End of Assignment 7
+
 
 			#endregion
 
