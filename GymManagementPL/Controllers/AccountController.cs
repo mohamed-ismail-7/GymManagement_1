@@ -38,7 +38,7 @@ namespace GymManagementPL.Controllers
             if (result.Succeeded)
             {
                 _logger.LogInformation("User {UserId} signed in.", user.Id);
-                return RedirectToAction(nameof(PlanController.Index), "Plan");
+                return RedirectToAction(nameof(HomeController.Index), "Home");
             }
             if (result.IsLockedOut)
             {

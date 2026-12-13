@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// Assignment 5
 public static class GymDataSeeding
 {
     public static async Task SeedAsync(
@@ -51,4 +52,6 @@ public static class GymDataSeeding
 
         return JsonSerializer.Deserialize<List<T>>(data, options) ?? [];
     }
+// End of Assignment 5
+
 }
